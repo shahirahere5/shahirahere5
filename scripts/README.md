@@ -1,6 +1,6 @@
-# Profile card generator
+# Profile asset generator
 
-The SVGs in `assets/` are generated. Change the words in `studio/content.py` and the look in `studio/cards/`, then render:
+Everything in `assets/` is generated. Change the words in `nocturne/content.py`, then render:
 
 ```bash
 pip install -r scripts/requirements.txt
@@ -10,14 +10,16 @@ python scripts/render.py
 
 | Path | What it is |
 |---|---|
-| `studio/content.py` | All copy: tagline, stack, case studies, other projects |
-| `studio/svg.py` | Palette, cursor and canvas helpers, font subsetting (fonts are embedded as woff2 subsets) |
-| `studio/data.py` | Folds `data/contributions.json` into GitHub-style weeks |
-| `studio/cards/*.py` | hero, stack (component sheet), project (browser mock-ups), activity (commit palette), section |
-| `fetch_contributions.py` | GraphQL fetch of the last 365 days into `data/contributions.json` |
+| `nocturne/content.py` | Name, headline, focus line, projects, stack groups |
+| `nocturne/svg.py` | Palette, font subsetting (fonts are embedded as woff2 subsets), SVG wrapper |
+| `nocturne/icons.py` | 11 tech marks from Simple Icons (CC0), drawn monochrome |
+| `nocturne/cards/hero.py` | The horizon banner: sky, sun, clouds, skyline, water, type |
+| `nocturne/cards/project.py` · `stack.py` · `activity.py` | Project cards, technology row, contribution calendar |
+| `nocturne/cards/title.py` · `divider.py` | Section titles (dark and light variants) and the closing horizon |
+| `fetch_contributions.py` | GitHub GraphQL fetch of the last 365 days into `data/contributions.json` |
 
-**Motion.** Animated cards are written twice: `assets/<card>.svg` and a final-frame twin in `assets/static/`. The README serves the twin through `<picture><source media="(prefers-reduced-motion: reduce)">`, since browsers don't pass that preference into SVGs loaded as images.
+**Motion.** Only the hero and project cards move, slowly. Each has a still twin in `assets/static/` that the README serves through `<picture><source media="(prefers-reduced-motion: reduce)">`, because browsers don't pass that preference into SVGs loaded as images. `STATIC=1 python scripts/render.py` renders everything still.
 
-**Refresh.** `.github/workflows/render-profile.yml` runs daily, on manual dispatch, and when the generator changes. It re-renders the commit palette and commits only when something changed, with `contents: write` and nothing else.
+**Refresh.** `.github/workflows/render-profile.yml` runs daily and on manual dispatch, refetches contributions, re-renders and commits only when something changed. It uses the built-in token with `contents: write` and nothing else.
 
-Fonts: Bricolage Grotesque (static instances cut from the variable font) and IBM Plex Mono, both under the SIL Open Font License (see `assets/fonts/`).
+**Fonts.** Syncopate (Apache 2.0) and Sora (SIL OFL), licences in `assets/fonts/`.
